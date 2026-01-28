@@ -1,72 +1,74 @@
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { WaterProgressRing } from '@/components/water-progress-ring';
+import { QuickAddGrid } from '@/components/quick-add-button';
+import { WaterEntryList } from '@/components/water-entry-list';
+import { useWaterIntake } from '@/hooks/use-water-intake';
+import { useTheme } from '@/hooks/use-theme';
+import { Spacing } from '@/constants/theme';
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const { todayIntake, dailyGoal, addWater, removeEntry, progress, remaining } = useWaterIntake();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.background }}
+      contentContainerStyle={{
+        padding: Spacing.four,
+        gap: Spacing.four,
+        paddingBottom: 120,
+      }}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      <Animated.View
+        entering={FadeIn}
+        style={{
+          alignItems: 'center',
+          paddingVertical: Spacing.four,
+        }}
+      >
+        <WaterProgressRing
+          progress={progress}
+          current={todayIntake.total}
+          goal={dailyGoal}
+        />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        {remaining > 0 && (
+          <Animated.Text
+            entering={FadeIn.delay(400)}
+            style={{
+              marginTop: Spacing.three,
+              fontSize: 16,
+              color: theme.textSecondary,
+              fontWeight: '500',
+            }}
+          >
+            {(remaining / 1000).toFixed(1)}L to reach your goal
+          </Animated.Text>
+        )}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow title="Try editing" hint="src/app/index.tsx" />
-          <HintRow title="Dev tools" hint="cmd+d" />
-          <HintRow title="Fresh start" hint="npm reset project" />
-        </ThemedView>
+        {remaining === 0 && (
+          <Animated.Text
+            entering={FadeIn.delay(400)}
+            style={{
+              marginTop: Spacing.three,
+              fontSize: 16,
+              color: theme.success,
+              fontWeight: '600',
+            }}
+          >
+            Goal reached! Great job staying hydrated!
+          </Animated.Text>
+        )}
+      </Animated.View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <QuickAddGrid onAddWater={addWater} />
+
+      <View style={{ marginTop: Spacing.two }}>
+        <WaterEntryList entries={todayIntake.entries} onRemove={removeEntry} />
+      </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});

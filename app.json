@@ -1,14 +1,15 @@
 {
   "expo": {
-    "name": "water-reminder-app-expo-next",
+    "name": "Water Reminder",
     "slug": "water-reminder-app-expo-next",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "waterreminderappexponext",
+    "scheme": "waterreminder",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.waterreminder.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -29,13 +30,14 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0EA5E9",
           "android": {
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
